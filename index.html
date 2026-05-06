@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UPC · Matrícula Inteligente</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800;900&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #E8001D;
+  --red-dark: #B5001A;
+  --red-light: #FF3350;
+  --red-bg: #FFF0F2;
+  --red-muted: rgba(232,0,29,0.10);
+  --navy: #0A1628;
+  --navy-mid: #1A2A42;
+  --bg: #F0F2F5;
+  --white: #FFFFFF;
+  --gray-50: #F9FAFB;
+  --gray-100: #F3F4F6;
+  --gray-200: #E5E7EB;
+  --gray-300: #D1D5DB;
+  --gray-400: #9CA3AF;
+  --gray-500: #6B7280;
+  --gray-600: #4B5563;
+  --gray-800: #1F2937;
+  --green: #10B981;
+  --green-bg: #ECFDF5;
+  --orange: #F59E0B;
+  --orange-bg: #FFFBEB;
+  --blue: #3B82F6;
+  --blue-bg: #EFF6FF;
+  --purple: #8B5CF6;
+  --purple-bg: #F5F3FF;
+  --shadow-xs: 0 1px 3px rgba(0,0,0,0.07);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.10);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.14);
+  --shadow-red: 0 6px 20px rgba(232,0,29,0.30);
+  --r: 14px;
+  --r-sm: 10px;
+  --r-xs: 7px;
+  --sidebar-w: 240px;
+  --topbar-h: 60px;
+  --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{font-size:15px;scroll-behavior:smooth;}
+body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);min-height:100vh;color:var(--gray-800);line-height:1.5;}
+button{font-family:inherit;cursor:pointer;border:none;outline:none;}
+input,select,textarea{font-family:inherit;outline:none;}
+a{text-decoration:none;color:inherit;}
+
+/* ── LAYOUT ── */
+.app-shell{display:flex;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:var(--sidebar-w);
+  background:var(--navy);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;
+  z-index:200;
+  transition:transform var(--transition);
+  overflow:hidden;
+}
+.sidebar-logo{
+  padding:20px 18px 16px;
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid rgba(255,255,255,0.07);
+}
+.logo-mark{
+  width:36px;height:36px;flex-shrink:0;
+  background:var(--red);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Sora',sans-serif;font-weight:900;font-size:13px;color:white;
+  letter-spacing:-0.5px;
+}
+.logo-text{font-family:'Sora',sans-serif;font-weight:700;font-size:14px;color:white;letter-spacing:-0.3px;line-height:1.2;}
+.logo-text span{color:rgba(255,255,255,0.45);font-weight:400;font-size:11px;display:block;}
+
+.sidebar-user{
+  padding:16px 18px;
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid rgba(255,255,255,0.07);
+}
+.user-ava{
+  width:34px;height:34px;flex-shrink:0;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--red-light),var(--red-dark));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:12px;color:white;
+}
+.user-info .name{font-size:12px;font-weight:600;color:white;line-height:1.2;}
+.user-info .code{font-size:10px;color:rgba(255,255,255,0.4);}
+
+.sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto;}
+.nav-section-label{
+  font-size:9px;text-transform:uppercase;letter-spacing:.12em;
+  color:rgba(255,255,255,0.25);font-weight:600;
+  padding:10px 10px 6px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px;border-radius:8px;
+  font-size:12.5px;font-weight:500;color:rgba(255,255,255,0.55);
+  cursor:pointer;transition:all var(--transition);
+  margin-bottom:1px;
+  border:none;background:none;width:100%;text-align:left;
+}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.85);}
+.nav-item.active{background:rgba(232,0,29,0.18);color:white;}
+.nav-item.active .nav-icon{color:var(--red-light);}
+.nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0;}
+.nav-badge{
+  margin-left:auto;
+  background:var(--red);color:white;
+  font-size:9px;font-weight:700;
+  padding:1px 5px;border-radius:20px;min-width:16px;text-align:center;
+}
+
+.sidebar-footer{
+  padding:14px 18px;
+  border-top:1px solid rgba(255,255,255,0.07);
+}
+.semester-badge{
+  background:rgba(255,255,255,0.06);
+  border-radius:8px;padding:10px 12px;
+}
+.semester-badge .sem{font-size:10px;color:rgba(255,255,255,0.4);}
+.semester-badge .val{font-size:12px;font-weight:600;color:white;}
+
+/* ── MAIN ── */
+.main-area{
+  margin-left:var(--sidebar-w);
+  flex:1;display:flex;flex-direction:column;min-height:100vh;
+}
+
+/* ── TOPBAR ── */
+.topbar{
+  height:var(--topbar-h);
+  background:var(--white);
+  border-bottom:1px solid var(--gray-200);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;
+  position:sticky;top:0;z-index:100;
+  box-shadow:var(--shadow-xs);
+}
+.topbar-left{display:flex;align-items:center;gap:8px;}
+.page-breadcrumb{font-size:12px;color:var(--gray-400);}
+.page-breadcrumb span{color:var(--gray-800);font-weight:600;}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.topbar-btn{
+  width:34px;height:34px;border-radius:8px;
+  background:var(--gray-100);border:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;cursor:pointer;transition:all var(--transition);color:var(--gray-600);
+  position:relative;
+}
+.topbar-btn:hover{background:var(--gray-200);}
+.notif-dot{
+  position:absolute;top:6px;right:6px;
+  width:7px;height:7px;background:var(--red);border-radius:50%;
+  border:2px solid white;
+}
+.topbar-user{display:flex;align-items:center;gap:8px;cursor:pointer;}
+.topbar-ava{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--red-light),var(--red-dark));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:white;}
+.topbar-uname{font-size:12.5px;font-weight:600;}
+.topbar-semester{
+  background:var(--red-bg);color:var(--red);
+  font-size:10.5px;font-weight:600;
+  padding:3px 10px;border-radius:20px;
+}
+
+/* ── PANELS ── */
+.panel{display:none;flex:1;padding:28px;animation:fadeUp 0.3s ease;}
+.panel.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── PANEL: WIZARD ── */
+.wizard-wrap{
+  max-width:820px;margin:0 auto;
+}
+.wizard-hero{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 100%);
+  border-radius:var(--r);padding:32px 36px;
+  margin-bottom:24px;position:relative;overflow:hidden;
+}
+.wizard-hero::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:240px;height:240px;border-radius:50%;
+  background:rgba(232,0,29,0.12);
+}
+.wizard-hero::after{
+  content:'';position:absolute;bottom:-40px;left:60px;
+  width:140px;height:140px;border-radius:50%;
+  background:rgba(255,255,255,0.04);
+}
+.wizard-hero-title{
+  font-family:'Sora',sans-serif;font-size:26px;font-weight:800;
+  color:white;line-height:1.2;margin-bottom:6px;position:relative;z-index:2;
+}
+.wizard-hero-title .accent{color:var(--red-light);}
+.wizard-hero-sub{font-size:13px;color:rgba(255,255,255,0.55);position:relative;z-index:2;}
+.wizard-steps-indicator{
+  display:flex;align-items:center;gap:0;
+  position:relative;z-index:2;margin-top:24px;
+}
+.ws-step{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:600;color:rgba(255,255,255,0.35);
+}
+.ws-step.active{color:white;}
+.ws-step.done{color:rgba(255,255,255,0.55);}
+.ws-dot{
+  width:22px;height:22px;border-radius:50%;
+  border:2px solid rgba(255,255,255,0.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:700;transition:all var(--transition);
+}
+.ws-step.active .ws-dot{border-color:var(--red-light);background:var(--red);color:white;}
+.ws-step.done .ws-dot{border-color:var(--green);background:var(--green);color:white;}
+.ws-line{width:28px;height:2px;background:rgba(255,255,255,0.12);margin:0 4px;flex-shrink:0;}
+.ws-line.done{background:var(--green);}
+
+/* WIZARD CARDS */
+.wizard-card{
+  background:var(--white);border-radius:var(--r);
+  box-shadow:var(--shadow-sm);overflow:hidden;
+}
+.wizard-step{display:none;padding:28px 32px;}
+.wizard-step.active{display:block;}
+.step-title{font-family:'Sora',sans-serif;font-size:17px;font-weight:700;margin-bottom:4px;}
+.step-sub{font-size:12.5px;color:var(--gray-500);margin-bottom:22px;}
+
+/* Course picker */
+.courses-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  margin-bottom:20px;
+}
+.course-tile{
+  border:2px solid var(--gray-200);border-radius:var(--r-sm);
+  padding:14px 14px;cursor:pointer;transition:all var(--transition);
+  display:flex;align-items:flex-start;gap:10px;
+  background:var(--white);
+}
+.course-tile:hover{border-color:var(--red);background:var(--red-bg);}
+.course-tile.selected{border-color:var(--red);background:var(--red-bg);}
+.ct-icon{font-size:22px;flex-shrink:0;margin-top:1px;}
+.ct-info .ct-name{font-size:12.5px;font-weight:600;line-height:1.3;}
+.ct-info .ct-credits{font-size:10.5px;color:var(--gray-500);margin-top:2px;}
+.ct-check{
+  width:18px;height:18px;border-radius:50%;border:2px solid var(--gray-300);
+  margin-left:auto;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:white;transition:all var(--transition);
+}
+.course-tile.selected .ct-check{background:var(--red);border-color:var(--red);}
+
+/* Turno picker */
+.turno-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.turno-card{
+  border:2px solid var(--gray-200);border-radius:var(--r-sm);
+  padding:20px 16px;text-align:center;cursor:pointer;
+  transition:all var(--transition);background:var(--white);
+}
+.turno-card:hover{border-color:var(--red);transform:translateY(-2px);}
+.turno-card.selected{border-color:var(--red);background:var(--red-bg);}
+.tc-icon{font-size:28px;margin-bottom:8px;}
+.tc-label{font-size:13px;font-weight:700;margin-bottom:2px;}
+.tc-range{font-size:11px;color:var(--gray-500);}
+.tc-blocks{margin-top:8px;display:flex;flex-wrap:wrap;gap:3px;justify-content:center;}
+.tc-block{
+  background:var(--gray-100);border-radius:4px;
+  font-size:9px;font-weight:600;color:var(--gray-500);
+  padding:2px 5px;
+}
+.turno-card.selected .tc-block{background:rgba(232,0,29,0.12);color:var(--red);}
+
+/* Free days */
+.days-row{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+.day-chip{
+  padding:8px 16px;border-radius:20px;
+  border:2px solid var(--gray-200);background:var(--white);
+  font-size:12.5px;font-weight:600;cursor:pointer;transition:all var(--transition);
+}
+.day-chip:hover{border-color:var(--red);}
+.day-chip.selected{border-color:var(--red);background:var(--red-bg);color:var(--red);}
+
+/* Preferences toggles */
+.pref-list{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.pref-item{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--gray-50);border-radius:var(--r-sm);
+  padding:14px 16px;
+}
+.pref-label{font-size:13px;font-weight:500;}
+.pref-sub{font-size:11px;color:var(--gray-500);margin-top:1px;}
+.toggle{
+  width:44px;height:24px;border-radius:12px;
+  background:var(--gray-300);border:none;cursor:pointer;
+  position:relative;transition:background var(--transition);flex-shrink:0;
+}
+.toggle.on{background:var(--red);}
+.toggle::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:18px;height:18px;border-radius:50%;background:white;
+  transition:transform var(--transition);box-shadow:0 1px 3px rgba(0,0,0,0.2);
+}
+.toggle.on::after{transform:translateX(20px);}
+
+/* Load picker */
+.load-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.load-card{
+  border:2px solid var(--gray-200);border-radius:var(--r-sm);
+  padding:16px;cursor:pointer;transition:all var(--transition);text-align:center;background:var(--white);
+}
+.load-card:hover{border-color:var(--blue);}
+.load-card.selected{border-color:var(--blue);background:var(--blue-bg);}
+.lc-icon{font-size:24px;margin-bottom:6px;}
+.lc-label{font-size:13px;font-weight:700;}
+.lc-sub{font-size:11px;color:var(--gray-500);margin-top:2px;}
+
+/* Buttons */
+.btn-row{display:flex;justify-content:space-between;align-items:center;margin-top:4px;}
+.btn{
+  padding:11px 22px;border-radius:var(--r-xs);font-size:13px;font-weight:600;
+  cursor:pointer;transition:all var(--transition);border:none;
+}
+.btn-primary{background:var(--red);color:white;box-shadow:var(--shadow-red);}
+.btn-primary:hover{background:var(--red-dark);transform:translateY(-1px);}
+.btn-secondary{background:var(--gray-100);color:var(--gray-700);}
+.btn-secondary:hover{background:var(--gray-200);}
+.btn-outline{background:transparent;color:var(--red);border:2px solid var(--red);}
+.btn-outline:hover{background:var(--red-bg);}
+
+/* ── GENERATING SCREEN ── */
+.generating-wrap{
+  max-width:500px;margin:0 auto;
+  display:flex;flex-direction:column;align-items:center;
+  padding:48px 32px;text-align:center;
+}
+.gen-icon{
+  width:72px;height:72px;border-radius:50%;
+  background:var(--red-bg);
+  display:flex;align-items:center;justify-content:center;
+  font-size:30px;margin-bottom:24px;
+  animation:pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.gen-title{font-family:'Sora',sans-serif;font-size:20px;font-weight:700;margin-bottom:6px;}
+.gen-sub{font-size:13px;color:var(--gray-500);margin-bottom:28px;}
+.gen-steps{width:100%;display:flex;flex-direction:column;gap:8px;}
+.gen-step{
+  display:flex;align-items:center;gap:12px;
+  background:var(--white);border-radius:var(--r-sm);
+  padding:12px 16px;text-align:left;
+  font-size:12.5px;font-weight:500;color:var(--gray-600);
+  border:1px solid var(--gray-200);transition:all 0.4s;
+}
+.gen-step.active{border-color:var(--orange);color:var(--gray-800);}
+.gen-step.done{border-color:var(--green);color:var(--green);}
+.gen-step-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0;}
+.gen-bar{width:100%;height:4px;background:var(--gray-200);border-radius:2px;margin-top:20px;}
+.gen-bar-fill{height:100%;background:var(--red);border-radius:2px;width:0;transition:width 0.4s ease;}
+
+/* ── PANEL: SCHEDULE ── */
+.schedule-wrap{max-width:1100px;}
+.schedule-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;}
+.schedule-title-area .page-title{font-family:'Sora',sans-serif;font-size:20px;font-weight:800;margin-bottom:2px;}
+.schedule-title-area .page-sub{font-size:12.5px;color:var(--gray-500);}
+.score-badge{
+  display:flex;align-items:center;gap:10px;
+  background:var(--white);border-radius:var(--r-sm);
+  padding:12px 18px;box-shadow:var(--shadow-sm);
+}
+.score-circle{
+  width:48px;height:48px;border-radius:50%;flex-shrink:0;
+  background:conic-gradient(var(--green) 0deg, var(--gray-200) 0deg);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;color:var(--navy);
+}
+.score-info .score-val{font-size:20px;font-weight:800;color:var(--green);}
+.score-info .score-label{font-size:10.5px;color:var(--gray-500);}
+
+.schedule-layout{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start;}
+
+/* Weekly grid */
+.week-grid{
+  background:var(--white);border-radius:var(--r);
+  box-shadow:var(--shadow-sm);overflow:hidden;
+}
+.week-grid-head{
+  display:grid;grid-template-columns:80px repeat(5,1fr);
+  background:var(--gray-50);
+  border-bottom:1px solid var(--gray-200);
+}
+.wg-day-header{
+  padding:12px 10px;text-align:center;
+  font-size:11px;font-weight:700;color:var(--gray-600);
+  text-transform:uppercase;letter-spacing:.06em;
+}
+.wg-day-header.today{color:var(--red);}
+.week-grid-body{
+  display:grid;grid-template-columns:80px repeat(5,1fr);
+}
+.wg-time-col{
+  border-right:1px solid var(--gray-100);
+}
+.wg-time-cell{
+  height:54px;
+  display:flex;align-items:center;justify-content:flex-end;
+  padding-right:10px;
+  font-size:10px;color:var(--gray-400);font-weight:600;
+  border-bottom:1px solid var(--gray-100);
+}
+.wg-day-col{
+  border-right:1px solid var(--gray-100);
+  position:relative;
+  min-height:486px;
+}
+.wg-day-col:last-child{border-right:none;}
+.wg-cell{
+  height:54px;border-bottom:1px solid var(--gray-100);
+  position:relative;
+}
+.course-block{
+  position:absolute;left:4px;right:4px;
+  border-radius:7px;
+  padding:6px 8px;
+  cursor:pointer;
+  transition:all var(--transition);
+  overflow:hidden;
+  z-index:2;
+}
+.course-block:hover{transform:scale(1.02);box-shadow:var(--shadow-md);z-index:5;}
+.cb-name{font-size:11px;font-weight:700;line-height:1.2;}
+.cb-time{font-size:9.5px;opacity:0.75;margin-top:2px;}
+.cb-prof{font-size:9.5px;opacity:0.65;margin-top:1px;}
+
+/* color palette for courses */
+.color-0{background:#DBEAFE;color:#1E40AF;border-left:3px solid #3B82F6;}
+.color-1{background:#FCE7F3;color:#9D174D;border-left:3px solid #EC4899;}
+.color-2{background:#D1FAE5;color:#065F46;border-left:3px solid #10B981;}
+.color-3{background:#FEF3C7;color:#92400E;border-left:3px solid #F59E0B;}
+.color-4{background:#EDE9FE;color:#5B21B6;border-left:3px solid #8B5CF6;}
+.color-5{background:#FFEDD5;color:#9A3412;border-left:3px solid #F97316;}
+
+/* Right panel */
+.schedule-sidebar{display:flex;flex-direction:column;gap:14px;}
+.sched-card{
+  background:var(--white);border-radius:var(--r);
+  padding:18px;box-shadow:var(--shadow-sm);
+}
+.sched-card-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-500);margin-bottom:12px;}
+.explanation-text{font-size:12.5px;color:var(--gray-600);line-height:1.65;}
+.explanation-tag{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--gray-100);border-radius:20px;
+  padding:3px 8px;font-size:10.5px;font-weight:600;
+  margin:2px 2px 0 0;
+}
+.course-summary-item{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 0;border-bottom:1px solid var(--gray-100);
+  cursor:pointer;transition:background var(--transition);
+  border-radius:6px;padding:8px;
+}
+.course-summary-item:hover{background:var(--gray-50);}
+.course-summary-item:last-child{border-bottom:none;}
+.cs-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.cs-info .cs-name{font-size:12px;font-weight:600;}
+.cs-info .cs-slot{font-size:10.5px;color:var(--gray-500);}
+.cs-arrow{margin-left:auto;color:var(--gray-400);font-size:12px;}
+
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.stat-mini{
+  background:var(--gray-50);border-radius:var(--r-xs);
+  padding:12px;text-align:center;
+}
+.stat-mini .val{font-size:18px;font-weight:800;color:var(--navy);}
+.stat-mini .lbl{font-size:10px;color:var(--gray-500);margin-top:2px;}
+
+/* ── PANEL: PROFESSORS ── */
+.prof-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;
+}
+.prof-card{
+  background:var(--white);border-radius:var(--r);
+  padding:20px;box-shadow:var(--shadow-sm);
+  transition:all var(--transition);cursor:pointer;
+  border:1px solid var(--gray-100);
+}
+.prof-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.prof-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;}
+.prof-ava{
+  width:44px;height:44px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:14px;color:white;
+}
+.prof-info .prof-name{font-size:13.5px;font-weight:700;}
+.prof-info .prof-course{font-size:11px;color:var(--gray-500);margin-top:1px;}
+.stars{display:flex;gap:2px;align-items:center;margin-top:4px;}
+.star{font-size:11px;}
+.star.filled{color:#F59E0B;}
+.star.empty{color:var(--gray-300);}
+.rating-num{font-size:11px;font-weight:700;color:var(--gray-700);margin-left:4px;}
+.prof-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;}
+.prof-tag{
+  background:var(--gray-100);border-radius:20px;
+  padding:3px 9px;font-size:10px;font-weight:600;color:var(--gray-600);
+}
+.prof-tag.best{background:var(--orange-bg);color:var(--orange);}
+.prof-tag.new{background:var(--blue-bg);color:var(--blue);}
+.prof-tag.strict{background:#FEF2F2;color:#DC2626;}
+.prof-stat{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:11px;color:var(--gray-500);
+  border-top:1px solid var(--gray-100);padding-top:10px;margin-top:4px;
+}
+
+/* ── PANEL: PROGRESS ── */
+.progress-wrap{max-width:900px;}
+.prog-hero{
+  background:linear-gradient(135deg,var(--navy) 0%,#1E3A5F 100%);
+  border-radius:var(--r);padding:28px 32px;
+  margin-bottom:20px;color:white;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.prog-hero-text h2{font-family:'Sora',sans-serif;font-size:22px;font-weight:800;margin-bottom:4px;}
+.prog-hero-text p{font-size:12.5px;color:rgba(255,255,255,0.55);}
+.prog-circle{
+  width:80px;height:80px;flex-shrink:0;
+}
+.prog-circle svg{transform:rotate(-90deg);}
+.prog-circle-num{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-size:16px;font-weight:800;
+}
+.prog-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;}
+.prog-stat-card{
+  background:var(--white);border-radius:var(--r);
+  padding:18px;box-shadow:var(--shadow-sm);
+}
+.prog-stat-card .label{font-size:11px;color:var(--gray-500);margin-bottom:6px;}
+.prog-stat-card .value{font-size:22px;font-weight:800;color:var(--navy);}
+.prog-stat-card .sub{font-size:10.5px;color:var(--gray-500);margin-top:2px;}
+.progress-bar-outer{
+  background:var(--gray-100);border-radius:20px;height:8px;
+  overflow:hidden;margin-top:8px;
+}
+.progress-bar-inner{
+  height:100%;background:var(--red);border-radius:20px;
+  transition:width 1s ease;
+}
+.ciclos-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.ciclo-card{
+  background:var(--white);border-radius:var(--r-sm);
+  padding:12px;text-align:center;box-shadow:var(--shadow-xs);
+  border:1px solid var(--gray-100);
+}
+.ciclo-card.done{border-color:var(--green);}
+.ciclo-card .ciclo-num{font-size:10px;color:var(--gray-400);font-weight:600;margin-bottom:4px;}
+.ciclo-card .ciclo-label{font-size:12px;font-weight:700;}
+.ciclo-card.done .ciclo-label{color:var(--green);}
+.ciclo-card.current .ciclo-label{color:var(--red);}
+.ciclo-dot{width:8px;height:8px;border-radius:50%;background:var(--gray-300);margin:6px auto 0;}
+.ciclo-card.done .ciclo-dot{background:var(--green);}
+.ciclo-card.current .ciclo-dot{background:var(--red);}
+
+/* ── PANEL: WAITLIST ── */
+.waitlist-wrap{max-width:700px;}
+.wl-header{
+  background:var(--white);border-radius:var(--r);
+  padding:22px;box-shadow:var(--shadow-sm);margin-bottom:16px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.wl-pos{font-size:42px;font-weight:900;font-family:'Sora',sans-serif;color:var(--red);}
+.wl-pos-sub{font-size:12px;color:var(--gray-500);margin-top:2px;}
+.wl-queue{display:flex;gap:6px;align-items:center;}
+.wl-person{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;border:2px solid var(--white);
+  background:var(--gray-200);transition:all 0.4s;
+}
+.wl-person.you{background:var(--red);font-size:11px;font-weight:700;color:white;border-color:var(--red);}
+.wl-person.gone{opacity:0.2;transform:scale(0.8);}
+.wl-courses{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.wl-item{
+  background:var(--white);border-radius:var(--r);
+  padding:16px 20px;box-shadow:var(--shadow-sm);
+  display:flex;align-items:center;gap:14px;
+}
+.wl-icon{font-size:20px;flex-shrink:0;}
+.wl-info .wl-name{font-size:13px;font-weight:700;}
+.wl-info .wl-sub{font-size:11px;color:var(--gray-500);}
+.wl-chip{
+  margin-left:auto;padding:4px 10px;border-radius:20px;
+  font-size:10.5px;font-weight:700;
+  background:var(--orange-bg);color:var(--orange);flex-shrink:0;
+}
+.wl-chip.green{background:var(--green-bg);color:var(--green);}
+.wl-advance-btn{
+  background:var(--red);color:white;
+  padding:13px 22px;border-radius:var(--r-sm);
+  font-size:13px;font-weight:700;cursor:pointer;
+  border:none;transition:all var(--transition);
+  box-shadow:var(--shadow-red);
+}
+.wl-advance-btn:hover{background:var(--red-dark);}
+.demand-section{
+  background:var(--white);border-radius:var(--r);
+  padding:20px;box-shadow:var(--shadow-sm);margin-bottom:16px;
+}
+.demand-bar-outer{height:10px;background:var(--gray-100);border-radius:20px;overflow:hidden;margin:10px 0;}
+.demand-bar-inner{height:100%;background:linear-gradient(90deg,var(--orange),var(--red));border-radius:20px;transition:width 1s ease;}
+
+/* ── PANEL: ALERTS ── */
+.alerts-list{display:flex;flex-direction:column;gap:10px;max-width:700px;}
+.alert-item{
+  background:var(--white);border-radius:var(--r);
+  padding:16px 20px;box-shadow:var(--shadow-sm);
+  display:flex;align-items:flex-start;gap:14px;
+  border-left:4px solid var(--gray-200);
+  transition:all var(--transition);
+}
+.alert-item.unread{border-left-color:var(--red);}
+.alert-item.success{border-left-color:var(--green);}
+.alert-icon{font-size:20px;flex-shrink:0;margin-top:1px;}
+.alert-body .alert-title{font-size:13px;font-weight:700;margin-bottom:2px;}
+.alert-body .alert-sub{font-size:11.5px;color:var(--gray-500);}
+.alert-time{margin-left:auto;font-size:10.5px;color:var(--gray-400);flex-shrink:0;}
+.unread-dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:5px;}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(10,22,40,0.55);
+  z-index:500;display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(3px);
+  animation:fadeIn 0.2s ease;
+}
+.modal-overlay.open{display:flex;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{
+  background:var(--white);border-radius:18px;
+  width:560px;max-width:95vw;
+  box-shadow:var(--shadow-lg);
+  animation:slideUp 0.25s ease;
+  overflow:hidden;max-height:85vh;overflow-y:auto;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{
+  padding:20px 24px;
+  border-bottom:1px solid var(--gray-200);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal-title{font-family:'Sora',sans-serif;font-size:16px;font-weight:700;}
+.modal-close{
+  width:30px;height:30px;border-radius:50%;
+  background:var(--gray-100);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;transition:all var(--transition);
+}
+.modal-close:hover{background:var(--gray-200);}
+.modal-body{padding:20px 24px;}
+.alt-section-item{
+  border:2px solid var(--gray-200);border-radius:var(--r-sm);
+  padding:14px;margin-bottom:10px;cursor:pointer;transition:all var(--transition);
+}
+.alt-section-item:hover{border-color:var(--red);background:var(--red-bg);}
+.alt-section-item.selected{border-color:var(--red);}
+.alt-s-name{font-size:12.5px;font-weight:700;}
+.alt-s-detail{font-size:11px;color:var(--gray-500);margin-top:3px;}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:28px;right:28px;
+  background:var(--navy);color:white;
+  padding:13px 20px;border-radius:var(--r-sm);
+  font-size:13px;font-weight:600;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:var(--shadow-lg);
+  transform:translateY(80px);opacity:0;
+  transition:all 0.35s cubic-bezier(0.4,0,0.2,1);
+  z-index:1000;
+  max-width:340px;
+}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* ── ERROR CARD ── */
+.error-card{
+  background:#FEF2F2;border:1px solid #FECACA;border-radius:var(--r);
+  padding:20px 24px;margin-bottom:20px;
+  display:none;
+}
+.error-card.show{display:block;}
+.error-card .err-title{font-size:14px;font-weight:700;color:#B91C1C;margin-bottom:4px;}
+.error-card .err-sub{font-size:12.5px;color:#DC2626;}
+
+/* ── SECTION: new request ── */
+.req-form{
+  background:var(--white);border-radius:var(--r);
+  padding:22px;box-shadow:var(--shadow-sm);
+}
+.form-row{margin-bottom:14px;}
+.form-label{font-size:11.5px;font-weight:700;color:var(--gray-600);margin-bottom:5px;display:block;}
+.form-input{
+  width:100%;padding:10px 12px;border-radius:var(--r-xs);
+  border:1.5px solid var(--gray-200);background:var(--gray-50);
+  font-size:13px;transition:all var(--transition);
+}
+.form-input:focus{border-color:var(--red);background:white;}
+.form-select{
+  width:100%;padding:10px 12px;border-radius:var(--r-xs);
+  border:1.5px solid var(--gray-200);background:var(--gray-50);
+  font-size:13px;
+}
+
+/* page header */
+.page-header{margin-bottom:24px;}
+.page-header .page-title{font-family:'Sora',sans-serif;font-size:20px;font-weight:800;margin-bottom:2px;}
+.page-header .page-sub{font-size:12.5px;color:var(--gray-500);}
+.page-header-row{display:flex;justify-content:space-between;align-items:flex-end;}
+
+/* ── EMPTY SCHEDULE WARNING ── */
+.empty-schedule{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:320px;color:var(--gray-400);
+  font-size:14px;gap:12px;
+}
+.empty-schedule .empty-icon{font-size:40px;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:10px;}
+
+/* ── REGENERATE BUTTON STRIP ── */
+.regen-strip{
+  background:var(--orange-bg);border:1px solid #FDE68A;border-radius:var(--r-sm);
+  padding:12px 16px;display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;
+}
+.regen-strip .regen-text{font-size:12.5px;font-weight:600;color:#92400E;}
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">UPC</div>
+    <div class="logo-text">Matrícula<span>Inteligente · 2025-I</span></div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-ava">SK</div>
+    <div class="user-info">
+      <div class="name">Sofía Kami</div>
+      <div class="code">U202118745 · Adm. Negocios</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <button class="nav-item active" onclick="showPanel('wizard')" id="nav-wizard">
+      <span class="nav-icon">✨</span> Generar Horario
+    </button>
+    <button class="nav-item" onclick="showPanel('schedule')" id="nav-schedule">
+      <span class="nav-icon">📅</span> Mi Horario
+    </button>
+    <div class="nav-section-label">Información</div>
+    <button class="nav-item" onclick="showPanel('professors')" id="nav-professors">
+      <span class="nav-icon">👨‍🏫</span> Docentes
+    </button>
+    <button class="nav-item" onclick="showPanel('progress')" id="nav-progress">
+      <span class="nav-icon">📈</span> Progreso Académico
+    </button>
+    <div class="nav-section-label">Gestión</div>
+    <button class="nav-item" onclick="showPanel('waitlist')" id="nav-waitlist">
+      <span class="nav-icon">🔔</span> Lista de Espera
+      <span class="nav-badge">2</span>
+    </button>
+    <button class="nav-item" onclick="showPanel('alerts')" id="nav-alerts">
+      <span class="nav-icon">💬</span> Notificaciones
+      <span class="nav-badge" id="alerts-badge">3</span>
+    </button>
+    <button class="nav-item" onclick="showPanel('request')" id="nav-request">
+      <span class="nav-icon">📋</span> Solicitar Sección
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="semester-badge">
+      <div class="sem">Período activo</div>
+      <div class="val">2025 – Ciclo I</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main-area">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="page-breadcrumb">UPC / <span id="breadcrumb-text">Generar Horario</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-semester">2025 · Ciclo I</div>
+      <button class="topbar-btn" onclick="showPanel('alerts')" title="Notificaciones">
+        🔔<span class="notif-dot" id="topbar-notif-dot"></span>
+      </button>
+      <div class="topbar-user" onclick="showPanel('progress')">
+        <div class="topbar-ava">SK</div>
+        <div class="topbar-uname">Sofía Kami</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- WIZARD PANEL -->
+  <div class="panel active" id="panel-wizard">
+    <div class="wizard-wrap">
+      <!-- Hero -->
+      <div class="wizard-hero">
+        <div class="wizard-hero-title">Tu horario <span class="accent">ideal</span>,<br>generado por IA</div>
+        <div class="wizard-hero-sub">Responde estas preguntas y el sistema creará el mejor horario posible respetando tus restricciones.</div>
+        <div class="wizard-steps-indicator" id="wizard-steps-ui">
+          <div class="ws-step active" id="wsi-0"><div class="ws-dot">1</div> Cursos</div>
+          <div class="ws-line" id="wsl-0"></div>
+          <div class="ws-step" id="wsi-1"><div class="ws-dot">2</div> Turno</div>
+          <div class="ws-line" id="wsl-1"></div>
+          <div class="ws-step" id="wsi-2"><div class="ws-dot">3</div> Días libres</div>
+          <div class="ws-line" id="wsl-2"></div>
+          <div class="ws-step" id="wsi-3"><div class="ws-dot">4</div> Preferencias</div>
+          <div class="ws-line" id="wsl-3"></div>
+          <div class="ws-step" id="wsi-4"><div class="ws-dot">5</div> Carga</div>
+        </div>
+      </div>
+
+      <!-- Error Card -->
+      <div class="error-card" id="error-card">
+        <div class="err-title">⚠️ No se pudo generar un horario</div>
+        <div class="err-sub" id="error-msg">No se pudo generar un horario con esas condiciones. Intenta ajustar tus preferencias.</div>
+      </div>
+
+      <!-- Wizard Card -->
+      <div class="wizard-card">
+        <!-- STEP 1: Courses -->
+        <div class="wizard-step active" id="step-0">
+          <div class="step-title">¿Qué cursos quieres llevar?</div>
+          <div class="step-sub">Selecciona entre 1 y 6 cursos para este semestre</div>
+          <div class="courses-grid" id="course-grid"></div>
+          <div class="btn-row">
+            <div style="font-size:11.5px;color:var(--gray-500);" id="course-count">0 cursos seleccionados</div>
+            <button class="btn btn-primary" onclick="wizardNext(0)">Siguiente →</button>
+          </div>
+        </div>
+
+        <!-- STEP 2: Turno -->
+        <div class="wizard-step" id="step-1">
+          <div class="step-title">¿En qué turno prefieres estudiar?</div>
+          <div class="step-sub">Las clases se asignarán <strong>estrictamente</strong> dentro del horario elegido</div>
+          <div class="turno-grid">
+            <div class="turno-card" onclick="pickTurno('mañana',this)">
+              <div class="tc-icon">🌅</div>
+              <div class="tc-label">Mañana</div>
+              <div class="tc-range">07:00 – 12:00</div>
+              <div class="tc-blocks">
+                <span class="tc-block">07:00</span><span class="tc-block">08:00</span>
+                <span class="tc-block">09:00</span><span class="tc-block">10:00</span>
+                <span class="tc-block">11:00</span>
+              </div>
+            </div>
+            <div class="turno-card" onclick="pickTurno('tarde',this)">
+              <div class="tc-icon">☀️</div>
+              <div class="tc-label">Tarde</div>
+              <div class="tc-range">12:00 – 18:00</div>
+              <div class="tc-blocks">
+                <span class="tc-block">12:00</span><span class="tc-block">13:00</span>
+                <span class="tc-block">14:00</span><span class="tc-block">15:00</span>
+                <span class="tc-block">16:00</span><span class="tc-block">17:00</span>
+              </div>
+            </div>
+            <div class="turno-card" onclick="pickTurno('noche',this)">
+              <div class="tc-icon">🌙</div>
+              <div class="tc-label">Noche</div>
+              <div class="tc-range">18:00 – 22:00</div>
+              <div class="tc-blocks">
+                <span class="tc-block">18:00</span><span class="tc-block">19:00</span>
+                <span class="tc-block">20:00</span><span class="tc-block">21:00</span>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" onclick="wizardPrev(1)">← Atrás</button>
+            <button class="btn btn-primary" onclick="wizardNext(1)">Siguiente →</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Free days -->
+        <div class="wizard-step" id="step-2">
+          <div class="step-title">¿Qué días prefieres tener libres?</div>
+          <div class="step-sub">No se asignarán clases en los días marcados</div>
+          <div class="days-row" id="days-row">
+            <button class="day-chip" onclick="toggleFreeDay('Lun',this)">Lunes</button>
+            <button class="day-chip" onclick="toggleFreeDay('Mar',this)">Martes</button>
+            <button class="day-chip" onclick="toggleFreeDay('Mié',this)">Miércoles</button>
+            <button class="day-chip" onclick="toggleFreeDay('Jue',this)">Jueves</button>
+            <button class="day-chip" onclick="toggleFreeDay('Vie',this)">Viernes</button>
+          </div>
+          <p style="font-size:11.5px;color:var(--gray-500);margin-bottom:20px;">Deja todo sin marcar si no necesitas días libres</p>
+          <div class="btn-row">
+            <button class="btn btn-secondary" onclick="wizardPrev(2)">← Atrás</button>
+            <button class="btn btn-primary" onclick="wizardNext(2)">Siguiente →</button>
+          </div>
+        </div>
+
+        <!-- STEP 4: Preferences -->
+        <div class="wizard-step" id="step-3">
+          <div class="step-title">Preferencias adicionales</div>
+          <div class="step-sub">Ajusta las opciones según tu estilo de vida</div>
+          <div class="pref-list">
+            <div class="pref-item">
+              <div>
+                <div class="pref-label">🚫 Evitar clases en la mañana</div>
+                <div class="pref-sub">No asignar bloques antes de las 12:00</div>
+              </div>
+              <button class="toggle" id="tog-avoidmorn" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div class="pref-item">
+              <div>
+                <div class="pref-label">⚡ Dejar huecos entre clases</div>
+                <div class="pref-sub">Al menos un bloque libre entre cursos</div>
+              </div>
+              <button class="toggle" id="tog-gaps" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div class="pref-item">
+              <div>
+                <div class="pref-label">💼 Tengo trabajo u otras actividades</div>
+                <div class="pref-sub">El sistema intentará concentrar clases para liberar franjas</div>
+              </div>
+              <button class="toggle" id="tog-work" onclick="this.classList.toggle('on')"></button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" onclick="wizardPrev(3)">← Atrás</button>
+            <button class="btn btn-primary" onclick="wizardNext(3)">Siguiente →</button>
+          </div>
+        </div>
+
+        <!-- STEP 5: Load -->
+        <div class="wizard-step" id="step-4">
+          <div class="step-title">¿Cuál es tu carga académica deseada?</div>
+          <div class="step-sub">Esto afecta cómo se distribuyen los cursos durante la semana</div>
+          <div class="load-grid">
+            <div class="load-card" onclick="pickLoad('ligera',this)">
+              <div class="lc-icon">🌿</div>
+              <div class="lc-label">Ligera</div>
+              <div class="lc-sub">Más días, menos carga diaria</div>
+            </div>
+            <div class="load-card" onclick="pickLoad('media',this)">
+              <div class="lc-icon">⚖️</div>
+              <div class="lc-label">Media</div>
+              <div class="lc-sub">Balance entre días y horas</div>
+            </div>
+            <div class="load-card" onclick="pickLoad('alta',this)">
+              <div class="lc-icon">🔥</div>
+              <div class="lc-label">Alta</div>
+              <div class="lc-sub">Comprimir clases en pocos días</div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" onclick="wizardPrev(4)">← Atrás</button>
+            <button class="btn btn-primary" onclick="generateSchedule()">✨ Generar mi horario</button>
+          </div>
+        </div>
+
+        <!-- GENERATING STEP -->
+        <div class="wizard-step" id="step-gen">
+          <div class="generating-wrap" style="margin:0 auto;">
+            <div class="gen-icon">⚙️</div>
+            <div class="gen-title">Generando tu horario ideal</div>
+            <div class="gen-sub">El motor de IA analiza todas tus restricciones</div>
+            <div class="gen-steps" id="gen-steps">
+              <div class="gen-step" id="gs-0"><span class="gen-step-icon">⏳</span> Analizando cursos seleccionados...</div>
+              <div class="gen-step" id="gs-1"><span class="gen-step-icon">⏳</span> Aplicando turno y restricciones de tiempo...</div>
+              <div class="gen-step" id="gs-2"><span class="gen-step-icon">⏳</span> Verificando días libres...</div>
+              <div class="gen-step" id="gs-3"><span class="gen-step-icon">⏳</span> Optimizando carga académica...</div>
+              <div class="gen-step" id="gs-4"><span class="gen-step-icon">⏳</span> Eliminando cruces de horario...</div>
+              <div class="gen-step" id="gs-5"><span class="gen-step-icon">⏳</span> Asignando mejores docentes...</div>
+            </div>
+            <div class="gen-bar" style="margin-top:18px;width:100%;"><div class="gen-bar-fill" id="gen-bar-fill"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE PANEL -->
+  <div class="panel" id="panel-schedule">
+    <div class="schedule-wrap">
+      <div class="schedule-header">
+        <div class="schedule-title-area">
+          <div class="page-title">📅 Mi Horario</div>
+          <div class="page-sub" id="sched-subtitle">Semestre 2025-I · Generado por IA</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="score-badge">
+            <svg class="prog-circle" style="width:48px;height:48px;position:relative;" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="20" fill="none" stroke="#E5E7EB" stroke-width="4"/>
+              <circle cx="24" cy="24" r="20" fill="none" stroke="#10B981" stroke-width="4"
+                stroke-dasharray="125.66" stroke-dashoffset="125.66" id="score-circle-arc"
+                stroke-linecap="round" style="transition:stroke-dashoffset 1s ease;transform-origin:center;transform:rotate(-90deg) translate(-48px,0)"/>
+            </svg>
+            <div class="score-info">
+              <div class="score-val" id="score-display">—</div>
+              <div class="score-label">Puntuación IA</div>
+            </div>
+          </div>
+          <button class="btn btn-outline" onclick="showPanel('wizard');resetWizard()">🔄 Regenerar</button>
+          <button class="btn btn-primary" onclick="confirmEnrollment()">✅ Confirmar matrícula</button>
+        </div>
+      </div>
+
+      <div id="no-schedule-msg" class="empty-schedule">
+        <div class="empty-icon">📅</div>
+        <div>Aún no has generado un horario.</div>
+        <button class="btn btn-primary" onclick="showPanel('wizard')">Generar mi horario →</button>
+      </div>
+
+      <div id="schedule-content" style="display:none;">
+        <div class="regen-strip" id="regen-strip" style="display:none;">
+          <div class="regen-text">⚡ Horario regenerado con nuevas preferencias</div>
+          <button class="btn btn-secondary" style="font-size:11px;padding:6px 12px;" onclick="document.getElementById('regen-strip').style.display='none'">Cerrar</button>
+        </div>
+        <div class="schedule-layout">
+          <div>
+            <div class="week-grid" id="week-grid">
+              <div class="week-grid-head">
+                <div class="wg-day-header" style="background:var(--gray-50)"></div>
+                <div class="wg-day-header">Lunes</div>
+                <div class="wg-day-header">Martes</div>
+                <div class="wg-day-header">Miércoles</div>
+                <div class="wg-day-header">Jueves</div>
+                <div class="wg-day-header">Viernes</div>
+              </div>
+              <div class="week-grid-body" id="grid-body"></div>
+            </div>
+          </div>
+          <div class="schedule-sidebar">
+            <div class="sched-card">
+              <div class="sched-card-title">📊 Resumen</div>
+              <div class="stats-row" id="stats-row"></div>
+            </div>
+            <div class="sched-card">
+              <div class="sched-card-title">🤖 Explicación IA</div>
+              <div class="explanation-text" id="explanation-text"></div>
+              <div style="margin-top:10px;" id="explanation-tags"></div>
+            </div>
+            <div class="sched-card">
+              <div class="sched-card-title">📚 Cursos asignados</div>
+              <div id="course-summary-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFESSORS PANEL -->
+  <div class="panel" id="panel-professors">
+    <div class="page-header page-header-row">
+      <div>
+        <div class="page-title">👨‍🏫 Docentes</div>
+        <div class="page-sub">Profesores asignados a tus cursos este semestre</div>
+      </div>
+    </div>
+    <div class="prof-grid" id="prof-grid"></div>
+  </div>
+
+  <!-- PROGRESS PANEL -->
+  <div class="panel" id="panel-progress">
+    <div class="progress-wrap">
+      <div class="prog-hero">
+        <div class="prog-hero-text">
+          <h2>¡Vas al 70%, Sofía! 🎉</h2>
+          <p>Llevas 126 créditos aprobados de 180 requeridos</p>
+          <div style="margin-top:16px;">
+            <div style="font-size:10.5px;color:rgba(255,255,255,0.4);margin-bottom:4px;">Avance de carrera</div>
+            <div style="background:rgba(255,255,255,0.1);border-radius:20px;height:8px;overflow:hidden;">
+              <div style="height:100%;background:var(--red-light);border-radius:20px;width:0;transition:width 1.2s ease;" id="prog-bar-hero"></div>
+            </div>
+          </div>
+        </div>
+        <div style="position:relative;width:100px;height:100px;flex-shrink:0;">
+          <svg viewBox="0 0 100 100" width="100" height="100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="8"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--red-light)" stroke-width="8"
+              stroke-dasharray="263.9" stroke-dashoffset="79.2" stroke-linecap="round"
+              transform="rotate(-90 50 50)"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:white;font-size:18px;font-weight:900;font-family:'Sora',sans-serif;">70%</div>
+        </div>
+      </div>
+      <div class="prog-stats">
+        <div class="prog-stat-card">
+          <div class="label">Créditos aprobados</div>
+          <div class="value">126</div>
+          <div class="sub">de 180 requeridos</div>
+          <div class="progress-bar-outer"><div class="progress-bar-inner" style="width:0" id="pb1"></div></div>
+        </div>
+        <div class="prog-stat-card">
+          <div class="label">Ciclos completados</div>
+          <div class="value">7</div>
+          <div class="sub">de 10 ciclos</div>
+          <div class="progress-bar-outer"><div class="progress-bar-inner" style="width:0" id="pb2"></div></div>
+        </div>
+        <div class="prog-stat-card">
+          <div class="label">Promedio acumulado</div>
+          <div class="value">15.4</div>
+          <div class="sub">Escala vigesimal</div>
+          <div class="progress-bar-outer"><div class="progress-bar-inner" style="width:0;background:var(--green)" id="pb3"></div></div>
+        </div>
+        <div class="prog-stat-card">
+          <div class="label">Cursos pendientes</div>
+          <div class="value">18</div>
+          <div class="sub">aprox. 3 ciclos</div>
+          <div class="progress-bar-outer"><div class="progress-bar-inner" style="width:0;background:var(--orange)" id="pb4"></div></div>
+        </div>
+      </div>
+      <div class="page-header"><div class="page-title" style="font-size:15px;">Ciclos del Plan de Estudios</div></div>
+      <div class="ciclos-grid" id="ciclos-grid"></div>
+    </div>
+  </div>
+
+  <!-- WAITLIST PANEL -->
+  <div class="panel" id="panel-waitlist">
+    <div class="waitlist-wrap">
+      <div class="page-header">
+        <div class="page-title">🔔 Lista de Espera</div>
+        <div class="page-sub">Administra tus posiciones en listas de espera</div>
+      </div>
+      <div class="wl-header">
+        <div>
+          <div class="wl-pos" id="wl-pos-num">3</div>
+          <div class="wl-pos-sub">Posición en Marketing Avanzado Sec. 02</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--gray-500);margin-bottom:8px;text-align:right;">Personas delante de ti</div>
+          <div class="wl-queue" id="wl-queue">
+            <div class="wl-person">👤</div>
+            <div class="wl-person">👤</div>
+            <div class="wl-person">👤</div>
+            <div class="wl-person you">TÚ</div>
+            <div class="wl-person">👤</div>
+            <div class="wl-person">👤</div>
+          </div>
+        </div>
+      </div>
+      <div class="wl-courses">
+        <div class="wl-item">
+          <div class="wl-icon">🌐</div>
+          <div class="wl-info">
+            <div class="wl-name">Marketing Avanzado</div>
+            <div class="wl-sub">Sec. 02 · Prof. R. Vargas · Lun/Mié 14:00-16:00</div>
+          </div>
+          <div class="wl-chip" id="wl-chip-1">Posición #<span id="wl-p1">3</span></div>
+        </div>
+        <div class="wl-item">
+          <div class="wl-icon">💰</div>
+          <div class="wl-info">
+            <div class="wl-name">Finanzas Corporativas</div>
+            <div class="wl-sub">Sec. 01 · Prof. M. Torres · Mar/Jue 10:00-12:00</div>
+          </div>
+          <div class="wl-chip" id="wl-chip-2">Posición #<span id="wl-p2">7</span></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:20px;">
+        <button class="wl-advance-btn" onclick="advanceWaitlist()">⬆️ Simular avance en lista</button>
+        <button class="btn btn-secondary" onclick="showPanel('request')">📋 Solicitar nueva sección</button>
+      </div>
+      <div class="demand-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:13px;font-weight:700;">📊 Demanda por nuevas secciones</div>
+            <div style="font-size:11.5px;color:var(--gray-500);margin-top:2px;">Marketing Avanzado tiene alta demanda</div>
+          </div>
+          <div style="font-size:20px;font-weight:900;font-family:'Sora',sans-serif;color:var(--red);" id="demand-num">47</div>
+        </div>
+        <div class="demand-bar-outer"><div class="demand-bar-inner" style="width:0;" id="demand-bar"></div></div>
+        <div style="font-size:10.5px;color:var(--gray-500);text-align:right;" id="demand-label">62% de probabilidad de apertura</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERTS PANEL -->
+  <div class="panel" id="panel-alerts">
+    <div class="page-header page-header-row">
+      <div>
+        <div class="page-title">💬 Notificaciones</div>
+        <div class="page-sub">Alertas y actualizaciones del sistema</div>
+      </div>
+      <button class="btn btn-secondary" onclick="markAllRead()">✓ Marcar todas como leídas</button>
+    </div>
+    <div class="alerts-list" id="alerts-list"></div>
+  </div>
+
+  <!-- REQUEST PANEL -->
+  <div class="panel" id="panel-request">
+    <div style="max-width:600px;">
+      <div class="page-header">
+        <div class="page-title">📋 Solicitar Nueva Sección</div>
+        <div class="page-sub">Registra tu solicitud de apertura de sección adicional</div>
+      </div>
+      <div class="req-form">
+        <div class="form-row">
+          <label class="form-label">Curso</label>
+          <select class="form-select" id="req-course">
+            <option>Marketing Avanzado</option>
+            <option>Finanzas Corporativas</option>
+            <option>Investigación de Mercados</option>
+            <option>Plan de Negocios</option>
+            <option>Innovación y Diseño</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Motivo de la solicitud</label>
+          <textarea class="form-input" rows="3" placeholder="Explica por qué necesitas esta sección..."></textarea>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Turno preferido para la nueva sección</label>
+          <select class="form-select" id="req-turno">
+            <option>Mañana (07:00 - 12:00)</option>
+            <option>Tarde (12:00 - 18:00)</option>
+            <option>Noche (18:00 - 22:00)</option>
+          </select>
+        </div>
+        <div class="demand-section" style="margin-top:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:12.5px;font-weight:700;">📊 Indicador de demanda actual</span>
+            <span style="font-size:13px;font-weight:900;color:var(--red);" id="req-demand-num">47 estudiantes</span>
+          </div>
+          <div class="demand-bar-outer"><div class="demand-bar-inner" style="width:62%;" id="req-demand-bar"></div></div>
+          <div style="font-size:10.5px;color:var(--gray-500);margin-top:6px;">Alta demanda · La universidad considera abrir nueva sección</div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:16px;width:100%;padding:13px;" onclick="submitRequest()">Enviar solicitud →</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main-area -->
+</div><!-- end app-shell -->
+
+<!-- MODAL: Course alternatives -->
+<div class="modal-overlay" id="modal-course" onclick="closeModal('modal-course',event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-course-title">Secciones alternativas</div>
+      <button class="modal-close" onclick="document.getElementById('modal-course').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" id="modal-course-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✅</span>
+  <span id="toast-msg">Mensaje</span>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════
+const STATE = {
+  selectedCourses: [],
+  turno: null,
+  freeDays: [],
+  avoidMorning: false,
+  wantGaps: false,
+  workActivities: false,
+  load: null,
+  schedule: null,
+  score: 0,
+  wizardStep: 0,
+};
+
+// ══════════════════════════════════════════════════════════
+//  COURSE DATA
+// ══════════════════════════════════════════════════════════
+const COURSE_DATA = [
+  { id:'mat', icon:'📐', name:'Matemática Aplicada', credits:4, duration:2 },
+  { id:'eco', icon:'📊', name:'Economía', credits:3, duration:2 },
+  { id:'cont', icon:'📒', name:'Contabilidad Financiera', credits:3, duration:2 },
+  { id:'mkt', icon:'🌐', name:'Marketing Digital', credits:3, duration:2 },
+  { id:'eng', icon:'🗣️', name:'Inglés 5', credits:2, duration:1 },
+  { id:'inv', icon:'🔍', name:'Investigación de Mercados', credits:3, duration:2 },
+  { id:'pln', icon:'💼', name:'Plan de Negocios', credits:4, duration:2 },
+  { id:'fin', icon:'💰', name:'Finanzas Corporativas', credits:4, duration:2 },
+  { id:'inn', icon:'💡', name:'Innovación y Diseño', credits:3, duration:2 },
+];
+
+const PROFESSORS = [
+  { name:'Dr. Ramiro Vásquez', avatar:'RV', color:'#3B82F6', course:'Matemática Aplicada', rating:4.8, tags:['Mejor valorado','Claro','Puntual'], reviews:124, exp:'12 años' },
+  { name:'Mg. Patricia Ríos', avatar:'PR', color:'#10B981', course:'Economía', rating:4.5, tags:['Amena','Casos reales'], reviews:89, exp:'8 años' },
+  { name:'Mg. Carlos Mendoza', avatar:'CM', color:'#8B5CF6', course:'Contabilidad Financiera', rating:4.2, tags:['Exigente','Detallista'], reviews:102, exp:'10 años' },
+  { name:'Mg. Lucia Flores', avatar:'LF', color:'#EC4899', course:'Marketing Digital', rating:4.9, tags:['Mejor valorado','Dinámica','Nueva'], reviews:67, exp:'5 años' },
+  { name:'Prof. Juan Soto', avatar:'JS', color:'#F59E0B', course:'Inglés 5', rating:4.6, tags:['Nativo','Interactivo'], reviews:210, exp:'15 años' },
+  { name:'Dr. Rosa Campos', avatar:'RC', color:'#F97316', course:'Investigación de Mercados', rating:4.3, tags:['Investigadora','Rigurosa'], reviews:78, exp:'9 años' },
+  { name:'Mg. Andres Tello', avatar:'AT', color:'#0EA5E9', course:'Plan de Negocios', rating:4.7, tags:['Empresario','Mejor valorado'], reviews:95, exp:'11 años' },
+  { name:'Dr. Monica Vargas', avatar:'MV', color:'#6366F1', course:'Finanzas Corporativas', rating:4.4, tags:['CFA','Estricta'], reviews:88, exp:'13 años' },
+  { name:'Mg. Diego Paredes', avatar:'DP', color:'#14B8A6', course:'Innovación y Diseño', rating:4.6, tags:['Design Thinking','Creativo'], reviews:71, exp:'6 años' },
+];
+
+const DAYS = ['Lun','Mar','Mié','Jue','Vie'];
+const DAY_LABELS = { 'Lun':'Lunes','Mar':'Martes','Mié':'Miércoles','Jue':'Jueves','Vie':'Viernes' };
+
+// Time blocks per turno
+const TIME_BLOCKS = {
+  mañana: ['07:00','08:00','09:00','10:00','11:00'],
+  tarde:  ['12:00','13:00','14:00','15:00','16:00','17:00'],
+  noche:  ['18:00','19:00','20:00','21:00'],
+};
+
+// ══════════════════════════════════════════════════════════
+//  WIZARD NAVIGATION
+// ══════════════════════════════════════════════════════════
+let wizardStep = 0;
+const TOTAL_STEPS = 5;
+
+function wizardNext(from) {
+  if (from === 0 && STATE.selectedCourses.length === 0) {
+    showToast('Selecciona al menos un curso','⚠️'); return;
+  }
+  if (from === 1 && !STATE.turno) {
+    showToast('Selecciona un turno','⚠️'); return;
+  }
+  if (from === 4) { generateSchedule(); return; }
+  gotoStep(from + 1);
+}
+
+function wizardPrev(from) {
+  gotoStep(from - 1);
+}
+
+function gotoStep(n) {
+  document.getElementById('step-' + wizardStep).classList.remove('active');
+  wizardStep = n;
+  document.getElementById('step-' + wizardStep).classList.add('active');
+  updateWizardUI();
+}
+
+function updateWizardUI() {
+  const labels = ['Cursos','Turno','Días libres','Preferencias','Carga'];
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const dot = document.getElementById('wsi-'+i);
+    const line = document.getElementById('wsl-'+i);
+    dot.classList.remove('active','done');
+    if (line) line.classList.remove('done');
+    if (i < wizardStep) { dot.classList.add('done'); dot.querySelector('.ws-dot').textContent='✓'; if (line) line.classList.add('done'); }
+    else if (i === wizardStep) { dot.classList.add('active'); dot.querySelector('.ws-dot').textContent = i+1; }
+    else { dot.querySelector('.ws-dot').textContent = i+1; }
+  }
+}
+
+function resetWizard() {
+  STATE.selectedCourses = [];
+  STATE.turno = null;
+  STATE.freeDays = [];
+  STATE.avoidMorning = false;
+  STATE.wantGaps = false;
+  STATE.workActivities = false;
+  STATE.load = null;
+  document.getElementById('step-gen').classList.remove('active');
+  wizardStep = 0;
+  buildCourseGrid();
+  // reset turno cards
+  document.querySelectorAll('.turno-card').forEach(c=>c.classList.remove('selected'));
+  document.querySelectorAll('.day-chip').forEach(c=>c.classList.remove('selected'));
+  document.querySelectorAll('.toggle').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.load-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('error-card').classList.remove('show');
+  gotoStep(0);
+}
+
+// ══════════════════════════════════════════════════════════
+//  COURSE GRID
+// ══════════════════════════════════════════════════════════
+function buildCourseGrid() {
+  const grid = document.getElementById('course-grid');
+  grid.innerHTML = COURSE_DATA.map((c,i) => `
+    <div class="course-tile" id="ct-${c.id}" onclick="toggleCourse('${c.id}')">
+      <div class="ct-icon">${c.icon}</div>
+      <div class="ct-info">
+        <div class="ct-name">${c.name}</div>
+        <div class="ct-credits">${c.credits} créditos · ${c.duration}h/semana</div>
+      </div>
+      <div class="ct-check" id="ctc-${c.id}"></div>
+    </div>`).join('');
+}
+
+function toggleCourse(id) {
+  const tile = document.getElementById('ct-'+id);
+  const check = document.getElementById('ctc-'+id);
+  const idx = STATE.selectedCourses.indexOf(id);
+  if (idx >= 0) {
+    STATE.selectedCourses.splice(idx, 1);
+    tile.classList.remove('selected');
+    check.textContent = '';
+  } else {
+    if (STATE.selectedCourses.length >= 6) { showToast('Máximo 6 cursos','⚠️'); return; }
+    STATE.selectedCourses.push(id);
+    tile.classList.add('selected');
+    check.textContent = '✓';
+  }
+  const n = STATE.selectedCourses.length;
+  document.getElementById('course-count').textContent = n + (n===1?' curso seleccionado':' cursos seleccionados');
+}
+
+function pickTurno(t, el) {
+  STATE.turno = t;
+  document.querySelectorAll('.turno-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggleFreeDay(day, el) {
+  const idx = STATE.freeDays.indexOf(day);
+  if (idx >= 0) { STATE.freeDays.splice(idx,1); el.classList.remove('selected'); }
+  else { STATE.freeDays.push(day); el.classList.add('selected'); }
+}
+
+function pickLoad(l, el) {
+  STATE.load = l;
+  document.querySelectorAll('.load-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ══════════════════════════════════════════════════════════
+//  SCHEDULING ENGINE
+// ══════════════════════════════════════════════════════════
+
+function getAvailableBlocks(state) {
+  const turnoBlocks = TIME_BLOCKS[state.turno];
+  let blocks = turnoBlocks.slice();
+  // Apply avoid morning: remove blocks before 12:00 if turno is mañana
+  if (state.avoidMorning && state.turno === 'mañana') {
+    blocks = blocks.filter(b => parseInt(b) >= 12);
+  }
+  return blocks;
+}
+
+function getAvailableDays(state) {
+  return DAYS.filter(d => !state.freeDays.includes(d));
+}
+
+function generateScheduleLogic(state) {
+  const courses = state.selectedCourses.map(id => COURSE_DATA.find(c=>c.id===id));
+  const blocks = getAvailableBlocks(state);
+  const availDays = getAvailableDays(state);
+
+  // Validate: need at least 1 day and 1 block
+  if (availDays.length === 0) return { error: 'No hay días disponibles con esas preferencias. Reduce los días libres.' };
+  if (blocks.length === 0) return { error: 'El turno seleccionado no tiene bloques disponibles con las restricciones actuales (Ej: evitar mañanas en turno mañana).' };
+
+  // Calculate total hours needed
+  const totalHours = courses.reduce((s,c)=>s+(c.duration*2),0); // 2 sessions per course
+  const totalSlots = availDays.length * blocks.length;
+  const wantGaps = document.getElementById('tog-gaps').classList.contains('on');
+  const slotsNeededWithGaps = wantGaps ? totalHours * 2 - courses.length : totalHours;
+
+  if (slotsNeededWithGaps > totalSlots) {
+    return { error: `No hay suficiente espacio en el horario. Tienes ${totalSlots} bloques disponibles pero necesitas ${slotsNeededWithGaps}. Reduce días libres o ajusta preferencias.` };
+  }
+
+  // Occupation grid: day -> set of blocked time indices
+  const occupied = {};
+  availDays.forEach(d => occupied[d] = new Set());
+
+  const assignments = [];
+  const colorIdx = {};
+  state.selectedCourses.forEach((id,i) => colorIdx[id] = i % 6);
+
+  // Determine sessions per course: 2 sessions, distributed across week
+  // Load affects distribution: ligera = spread, media = balanced, alta = compress
+  const load = state.load || 'media';
+
+  // Sort days based on load strategy
+  let dayOrder = [...availDays];
+  // For alta load: prefer fewer days (fill days before moving to next)
+  // For ligera: spread across all days
+  // For media: alternate
+
+  const courseEntries = [...courses];
+
+  // For each course, assign 2 sessions on different days
+  for (const course of courseEntries) {
+    let placed = 0;
+    const sessions = 2;
+    const usedDaysForCourse = new Set();
+
+    for (let attempt = 0; attempt < 50 && placed < sessions; attempt++) {
+      let day;
+      if (load === 'alta') {
+        // Pick days with most existing classes (compress)
+        day = dayOrder.slice().sort((a,b) => occupied[b].size - occupied[a].size)[Math.floor(placed/2)%dayOrder.length];
+      } else if (load === 'ligera') {
+        // Pick days with fewest classes
+        day = dayOrder.slice().sort((a,b) => occupied[a].size - occupied[b].size)[placed % dayOrder.length];
+      } else {
+        // Alternate days
+        day = dayOrder[(assignments.length + placed) % dayOrder.length];
+      }
+
+      // Avoid same day twice for same course if possible
+      if (usedDaysForCourse.has(day) && availDays.length > 1) {
+        const others = dayOrder.filter(d => !usedDaysForCourse.has(d));
+        if (others.length > 0) day = others[0];
+      }
+
+      // Find a free block on this day
+      let blockIdx = findFreeBlock(occupied[day], blocks, wantGaps, course.duration);
+      if (blockIdx === -1) {
+        // try other days
+        const sorted = dayOrder.filter(d => d !== day && !usedDaysForCourse.has(d))
+          .sort((a,b) => occupied[a].size - occupied[b].size);
+        for (const altDay of sorted) {
+          blockIdx = findFreeBlock(occupied[altDay], blocks, wantGaps, course.duration);
+          if (blockIdx !== -1) { day = altDay; break; }
+        }
+      }
+      if (blockIdx === -1) return { error: `No se pudo asignar ${course.name}. No hay bloques disponibles. Intenta ajustar preferencias.` };
+
+      // Assign
+      const startBlock = blocks[blockIdx];
+      const endBlockIdx = Math.min(blockIdx + course.duration - 1, blocks.length - 1);
+      const endTime = incrementHour(blocks[endBlockIdx]);
+
+      // Mark as occupied
+      for (let bi = blockIdx; bi <= endBlockIdx; bi++) occupied[day].add(bi);
+      if (wantGaps && endBlockIdx + 1 < blocks.length) occupied[day].add(endBlockIdx + 1);
+
+      usedDaysForCourse.add(day);
+      assignments.push({
+        courseId: course.id,
+        courseName: course.name,
+        icon: course.icon,
+        credits: course.credits,
+        day,
+        startTime: startBlock,
+        endTime,
+        blockIdx,
+        endBlockIdx,
+        colorClass: 'color-' + colorIdx[course.id],
+        professor: getProfForCourse(course.id),
+        session: placed + 1,
+      });
+      placed++;
+    }
+    if (placed < sessions) return { error: `No se pudo completar la asignación de ${course.name}. Hay muy pocos bloques disponibles.` };
+  }
+
+  return { assignments };
+}
+
+function findFreeBlock(occupied, blocks, wantGaps, duration) {
+  for (let i = 0; i <= blocks.length - duration; i++) {
+    let fits = true;
+    for (let d = 0; d < duration; d++) {
+      if (occupied.has(i + d)) { fits = false; break; }
+    }
+    if (fits) return i;
+  }
+  return -1;
+}
+
+function incrementHour(t) {
+  const [h,m] = t.split(':').map(Number);
+  return String(h+1).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+}
+
+function getProfForCourse(id) {
+  const p = PROFESSORS.find(p => {
+    const c = COURSE_DATA.find(c=>c.id===id);
+    return c && p.course === c.name;
+  });
+  return p ? p.name.split(' ').slice(-1)[0] : 'Por asignar';
+}
+
+// Score schedule 0-100
+function scoreScheduleLogic(state, assignments) {
+  let score = 100;
+  const wantGaps = document.getElementById('tog-gaps').classList.contains('on');
+  state.avoidMorning = document.getElementById('tog-avoidmorn').classList.contains('on');
+
+  // Check all in correct turno
+  const blocks = TIME_BLOCKS[state.turno];
+  const firstBlock = parseInt(blocks[0]);
+  const lastBlock = parseInt(blocks[blocks.length-1]);
+  for (const a of assignments) {
+    const ah = parseInt(a.startTime);
+    if (ah < firstBlock || ah > lastBlock) score -= 20;
+  }
+
+  // Check no free day violations
+  for (const a of assignments) {
+    if (state.freeDays.includes(a.day)) score -= 25;
+  }
+
+  // Check avoid morning
+  if (state.avoidMorning) {
+    for (const a of assignments) {
+      if (parseInt(a.startTime) < 12) score -= 10;
+    }
+  }
+
+  // Bonus for good distribution
+  const dayCount = new Set(assignments.map(a=>a.day)).size;
+  if (state.load === 'ligera' && dayCount >= 4) score += 5;
+  if (state.load === 'alta' && dayCount <= 3) score += 5;
+  if (state.load === 'media' && dayCount >= 3 && dayCount <= 4) score += 3;
+
+  return Math.max(0, Math.min(100, score));
+}
+
+function explainScheduleLogic(state, assignments) {
+  const turnoLabel = { mañana:'mañana (07:00–12:00)', tarde:'tarde (12:00–18:00)', noche:'noche (18:00–22:00)' }[state.turno];
+  const wantGaps = document.getElementById('tog-gaps').classList.contains('on');
+  state.avoidMorning = document.getElementById('tog-avoidmorn').classList.contains('on');
+  const dayCount = new Set(assignments.map(a=>a.day)).size;
+
+  let parts = [];
+  parts.push(`Todas las clases fueron asignadas en el turno ${turnoLabel}, respetando estrictamente tu preferencia.`);
+  if (state.freeDays.length > 0) parts.push(`Los días ${state.freeDays.join(', ')} fueron marcados como libres y no tienen ninguna clase asignada.`);
+  if (state.avoidMorning) parts.push('Se evitaron los bloques anteriores a las 12:00 según tu preferencia.');
+  if (wantGaps) parts.push('Se dejaron huecos de al menos un bloque entre clases para facilitar descanso o traslado.');
+  if (state.load === 'alta') parts.push(`Con carga alta, las clases se concentraron en ${dayCount} días para dejar otros días más libres.`);
+  if (state.load === 'ligera') parts.push(`Con carga ligera, las clases se distribuyeron en ${dayCount} días para reducir la carga diaria.`);
+  if (state.workActivities) parts.push('Dado que trabajas o tienes actividades externas, el horario fue diseñado para concentrar los cursos y liberar franjas horarias.');
+
+  return parts.join(' ');
+}
+
+// ══════════════════════════════════════════════════════════
+//  GENERATE + RENDER
+// ══════════════════════════════════════════════════════════
+function generateSchedule() {
+  STATE.avoidMorning = document.getElementById('tog-avoidmorn').classList.contains('on');
+  STATE.wantGaps = document.getElementById('tog-gaps').classList.contains('on');
+  STATE.workActivities = document.getElementById('tog-work').classList.contains('on');
+  if (!STATE.load) STATE.load = 'media';
+
+  if (!STATE.turno) { showToast('Selecciona un turno','⚠️'); return; }
+  if (STATE.selectedCourses.length === 0) { showToast('Selecciona cursos','⚠️'); return; }
+
+  document.getElementById('error-card').classList.remove('show');
+  document.getElementById('step-' + wizardStep).classList.remove('active');
+  document.getElementById('step-gen').classList.add('active');
+
+  // Animate steps
+  const steps = ['gs-0','gs-1','gs-2','gs-3','gs-4','gs-5'];
+  const bar = document.getElementById('gen-bar-fill');
+  steps.forEach((id,i) => {
+    setTimeout(() => {
+      document.getElementById(id).classList.add('active');
+      if (bar) bar.style.width = ((i+1)/steps.length*100)+'%';
+    }, i*450);
+    setTimeout(() => {
+      document.getElementById(id).classList.remove('active');
+      document.getElementById(id).classList.add('done');
+      document.getElementById(id).querySelector('.gen-step-icon').textContent = '✅';
+    }, i*450 + 400);
+  });
+
+  setTimeout(() => {
+    const result = generateScheduleLogic(STATE);
+    if (result.error) {
+      document.getElementById('step-gen').classList.remove('active');
+      gotoStep(wizardStep > 0 ? wizardStep : 4);
+      document.getElementById('error-card').classList.add('show');
+      document.getElementById('error-msg').textContent = result.error;
+      steps.forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('active','done');
+        el.querySelector('.gen-step-icon').textContent = '⏳';
+      });
+      if (bar) bar.style.width = '0';
+      return;
+    }
+    STATE.schedule = result.assignments;
+    STATE.score = scoreScheduleLogic(STATE, result.assignments);
+    renderSchedule();
+    showPanel('schedule');
+    document.getElementById('regen-strip').style.display = 'flex';
+    showToast('¡Horario generado! Puntuación: ' + STATE.score + '/100 🎉', '✅');
+    // Reset gen steps for next time
+    steps.forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.remove('active','done');
+      el.querySelector('.gen-step-icon').textContent = '⏳';
+    });
+    if (bar) bar.style.width = '0';
+  }, steps.length * 450 + 200);
+}
+
+function renderSchedule() {
+  if (!STATE.schedule) return;
+  const assignments = STATE.schedule;
+  const turnoBlocks = TIME_BLOCKS[STATE.turno];
+
+  // Score circle
+  const pct = STATE.score / 100;
+  const circ = 125.66;
+  const offset = circ - pct * circ;
+  const arc = document.getElementById('score-circle-arc');
+  if (arc) {
+    arc.style.strokeDashoffset = offset;
+    arc.style.stroke = STATE.score >= 80 ? '#10B981' : STATE.score >= 60 ? '#F59E0B' : '#EF4444';
+  }
+  document.getElementById('score-display').textContent = STATE.score + '/100';
+  document.getElementById('score-display').style.color = STATE.score >= 80 ? '#10B981' : STATE.score >= 60 ? '#F59E0B' : '#EF4444';
+
+  // Subtitle
+  const turnoLabel = { mañana:'Mañana','tarde':'Tarde','noche':'Noche' };
+  const nc = STATE.selectedCourses.length;
+  document.getElementById('sched-subtitle').textContent = `Semestre 2025-I · ${nc} curso${nc>1?'s':''} · Turno ${turnoLabel[STATE.turno] || STATE.turno}`;
+
+  // Build grid
+  const body = document.getElementById('grid-body');
+  body.innerHTML = '';
+
+  // Time column
+  const timeCol = document.createElement('div');
+  timeCol.className = 'wg-time-col';
+  turnoBlocks.forEach((t,i) => {
+    const cell = document.createElement('div');
+    cell.className = 'wg-time-cell';
+    cell.textContent = t;
+    timeCol.appendChild(cell);
+  });
+  body.appendChild(timeCol);
+
+  // Day columns
+  const dayColEls = {};
+  DAYS.forEach(day => {
+    const col = document.createElement('div');
+    col.className = 'wg-day-col';
+    // Build cells
+    turnoBlocks.forEach((t,i) => {
+      const cell = document.createElement('div');
+      cell.className = 'wg-cell';
+      col.appendChild(cell);
+    });
+    body.appendChild(col);
+    dayColEls[day] = col;
+  });
+
+  // Place course blocks
+  assignments.forEach(a => {
+    const col = dayColEls[a.day];
+    if (!col) return;
+    const top = a.blockIdx * 54;
+    const height = (a.endBlockIdx - a.blockIdx + 1) * 54 - 6;
+    const block = document.createElement('div');
+    block.className = 'course-block ' + a.colorClass;
+    block.style.top = top + 'px';
+    block.style.height = height + 'px';
+    block.innerHTML = `
+      <div class="cb-name">${a.icon} ${a.courseName}</div>
+      <div class="cb-time">${a.startTime}–${a.endTime}</div>
+      <div class="cb-prof">${a.professor}</div>`;
+    block.onclick = () => openCourseModal(a);
+    col.appendChild(block);
+  });
+
+  // Summary
+  const totalCredits = STATE.selectedCourses.reduce((s,id) => {
+    const c = COURSE_DATA.find(c=>c.id===id);
+    return s + (c ? c.credits : 0);
+  }, 0);
+  const daysUsed = new Set(assignments.map(a=>a.day)).size;
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-mini"><div class="val">${STATE.selectedCourses.length}</div><div class="lbl">Cursos</div></div>
+    <div class="stat-mini"><div class="val">${totalCredits}</div><div class="lbl">Créditos</div></div>
+    <div class="stat-mini"><div class="val">${daysUsed}</div><div class="lbl">Días/sem</div></div>
+    <div class="stat-mini"><div class="val">${assignments.length}</div><div class="lbl">Sesiones</div></div>`;
+
+  // Explanation
+  const expText = explainScheduleLogic(STATE, assignments);
+  document.getElementById('explanation-text').textContent = expText;
+  const tags = [
+    { label: 'Turno ' + STATE.turno, color: '#EFF6FF', textColor: '#1D4ED8' },
+    { label: STATE.load ? 'Carga ' + STATE.load : 'Carga media', color: '#F0FDF4', textColor: '#15803D' },
+    ...(STATE.freeDays.length > 0 ? [{ label: STATE.freeDays.length + ' día(s) libre(s)', color: '#FFFBEB', textColor: '#92400E' }] : []),
+    ...(document.getElementById('tog-gaps').classList.contains('on') ? [{ label: 'Con huecos', color: '#F5F3FF', textColor: '#6D28D9' }] : []),
+  ];
+  document.getElementById('explanation-tags').innerHTML = tags.map(t =>
+    `<span class="explanation-tag" style="background:${t.color};color:${t.textColor}">${t.label}</span>`).join('');
+
+  // Course list
+  document.getElementById('course-summary-list').innerHTML = assignments
+    .filter((a,i,arr) => arr.findIndex(b=>b.courseId===a.courseId)===i)
+    .map(a => `
+    <div class="course-summary-item" onclick="openCourseModal(${JSON.stringify(a).replace(/"/g,"'")})">
+      <div class="cs-dot" style="background:${getDotColor(a.colorClass)}"></div>
+      <div class="cs-info">
+        <div class="cs-name">${a.icon} ${a.courseName}</div>
+        <div class="cs-slot">${getCourseDays(a.courseId)}</div>
+      </div>
+      <div class="cs-arrow">›</div>
+    </div>`).join('');
+
+  document.getElementById('no-schedule-msg').style.display = 'none';
+  document.getElementById('schedule-content').style.display = 'block';
+}
+
+function getDotColor(colorClass) {
+  const m = { 'color-0':'#3B82F6','color-1':'#EC4899','color-2':'#10B981','color-3':'#F59E0B','color-4':'#8B5CF6','color-5':'#F97316' };
+  return m[colorClass] || '#6B7280';
+}
+
+function getCourseDays(courseId) {
+  if (!STATE.schedule) return '';
+  const slots = STATE.schedule.filter(a=>a.courseId===courseId);
+  return slots.map(a=>`${DAY_LABELS[a.day]} ${a.startTime}–${a.endTime}`).join(' · ');
+}
+
+// ══════════════════════════════════════════════════════════
+//  MODAL
+// ══════════════════════════════════════════════════════════
+function openCourseModal(a) {
+  // Generate alternative sections that respect constraints
+  const course = COURSE_DATA.find(c=>c.id===a.courseId);
+  const blocks = TIME_BLOCKS[STATE.turno];
+  const availDays = getAvailableDays(STATE);
+
+  let alts = [];
+  for (let i=0;i<3;i++) {
+    const d = availDays[i % availDays.length];
+    const b = blocks[i % blocks.length];
+    alts.push({
+      sec: String.fromCharCode(65+i+1),
+      day: d, time: b,
+      endTime: incrementHour(b),
+      prof: PROFESSORS.find(p=>p.course===course?.name)?.name || 'Por asignar',
+    });
+  }
+
+  document.getElementById('modal-course-title').textContent = (a.icon||'') + ' ' + a.courseName + ' – Secciones alternativas';
+  document.getElementById('modal-course-body').innerHTML = `
+    <p style="font-size:12px;color:var(--gray-500);margin-bottom:14px;">Todas las secciones respetan el turno <strong>${STATE.turno}</strong> y tus restricciones.</p>
+    ${alts.map((alt,i) => `
+    <div class="alt-section-item ${i===0?'selected':''}" onclick="selectAltSection(this)">
+      <div class="alt-s-name">Sección ${alt.sec} · ${DAY_LABELS[alt.day]}</div>
+      <div class="alt-s-detail">${alt.time} – ${alt.endTime} · ${alt.prof}</div>
+    </div>`).join('')}
+    <button class="btn btn-primary" style="width:100%;margin-top:8px;" onclick="confirmAltSection()">Aplicar sección →</button>`;
+  document.getElementById('modal-course').classList.add('open');
+}
+
+function selectAltSection(el) {
+  document.querySelectorAll('.alt-section-item').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function confirmAltSection() {
+  document.getElementById('modal-course').classList.remove('open');
+  showToast('Sección actualizada ✓','✅');
+}
+
+function closeModal(id, e) {
+  if (e.target === document.getElementById(id)) document.getElementById(id).classList.remove('open');
+}
+
+// ══════════════════════════════════════════════════════════
+//  PROFESSORS
+// ══════════════════════════════════════════════════════════
+function buildProfGrid() {
+  const grid = document.getElementById('prof-grid');
+  grid.innerHTML = PROFESSORS.map(p => {
+    const stars = Array.from({length:5},(_,i)=>`<span class="star ${i < Math.floor(p.rating)?'filled':'empty'}">★</span>`).join('');
+    const tags = p.tags.map(t=>`<span class="prof-tag ${t==='Mejor valorado'?'best':t==='Nueva'||t==='New'?'new':''}">${t}</span>`).join('');
+    return `<div class="prof-card">
+      <div class="prof-header">
+        <div class="prof-ava" style="background:${p.color}">${p.avatar}</div>
+        <div class="prof-info">
+          <div class="prof-name">${p.name}</div>
+          <div class="prof-course">${p.course}</div>
+          <div class="stars">${stars}<span class="rating-num">${p.rating}</span></div>
+        </div>
+      </div>
+      <div class="prof-tags">${tags}</div>
+      <div class="prof-stat">
+        <span>📝 ${p.reviews} reseñas</span>
+        <span>🏫 ${p.exp} de experiencia</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+//  PROGRESS
+// ══════════════════════════════════════════════════════════
+function buildProgress() {
+  const ciclos = document.getElementById('ciclos-grid');
+  const data = [
+    {n:1,label:'Ciclo I',done:true},{n:2,label:'Ciclo II',done:true},
+    {n:3,label:'Ciclo III',done:true},{n:4,label:'Ciclo IV',done:true},
+    {n:5,label:'Ciclo V',done:true},{n:6,label:'Ciclo VI',done:true},
+    {n:7,label:'Ciclo VII',done:true},{n:8,label:'Ciclo VIII',current:true},
+    {n:9,label:'Ciclo IX',done:false},{n:10,label:'Ciclo X',done:false},
+  ];
+  ciclos.innerHTML = data.map(c=>`
+    <div class="ciclo-card ${c.done?'done':c.current?'current':''}">
+      <div class="ciclo-num">Ciclo ${c.n}</div>
+      <div class="ciclo-label">${c.done?'Completado':c.current?'Actual':'Pendiente'}</div>
+      <div class="ciclo-dot"></div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+//  WAITLIST
+// ══════════════════════════════════════════════════════════
+let wlPos1 = 3, wlPos2 = 7;
+function advanceWaitlist() {
+  if (wlPos1 <= 0 && wlPos2 <= 0) { showToast('¡Ya tienes todos los cupos! 🎉','🎉'); return; }
+  if (wlPos1 > 0) {
+    wlPos1--;
+    document.getElementById('wl-p1').textContent = wlPos1;
+    document.getElementById('wl-pos-num').textContent = wlPos1;
+    if (wlPos1 === 0) {
+      document.getElementById('wl-chip-1').textContent = '¡Cupo asignado!';
+      document.getElementById('wl-chip-1').classList.add('green');
+      addAlert({icon:'🎉',title:'¡Cupo disponible! Marketing Avanzado',sub:'Sec. 02 · Tu posición llegó a 0. Ya puedes matricularte.',time:'Ahora',type:'success'});
+      showToast('¡Cupo disponible! Marketing Avanzado 🎉','🎉');
+    } else {
+      showToast('Avanzaste. Posición: ' + wlPos1 + ' en Marketing Avanzado','📊');
+    }
+  }
+  // Update queue visual
+  updateWlQueue();
+}
+
+function updateWlQueue() {
+  const queue = document.getElementById('wl-queue');
+  const icons = queue.querySelectorAll('.wl-person:not(.you)');
+  const toHide = 3 - wlPos1;
+  icons.forEach((p,i) => {
+    if (i < toHide) p.classList.add('gone');
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  ALERTS
+// ══════════════════════════════════════════════════════════
+const ALERTS_DATA = [
+  {icon:'📅',title:'Período de matrícula abierto',sub:'El proceso de matrícula 2025-I está activo hasta el 28 de enero.',time:'Hace 2h',type:'unread'},
+  {icon:'🔔',title:'Posición en lista de espera actualizada',sub:'Marketing Avanzado Sec. 02 · Pasaste a posición #3.',time:'Hace 5h',type:'unread'},
+  {icon:'📋',title:'Solicitud de sección enviada',sub:'Tu solicitud para Finanzas Corporativas fue recibida.',time:'Ayer',type:''},
+];
+
+function buildAlerts() {
+  const list = document.getElementById('alerts-list');
+  list.innerHTML = ALERTS_DATA.map(a=>`
+    <div class="alert-item ${a.type}" data-type="${a.type}">
+      <div class="alert-icon">${a.icon}</div>
+      <div class="alert-body">
+        <div class="alert-title">${a.title}</div>
+        <div class="alert-sub">${a.sub}</div>
+      </div>
+      <div class="alert-time">${a.time}</div>
+      ${a.type==='unread'?'<div class="unread-dot"></div>':''}
+    </div>`).join('');
+  updateAlertBadge();
+}
+
+function addAlert(a) {
+  ALERTS_DATA.unshift(a);
+  buildAlerts();
+}
+
+function updateAlertBadge() {
+  const count = ALERTS_DATA.filter(a=>a.type==='unread'||a.type==='success').length;
+  document.getElementById('alerts-badge').textContent = count;
+  document.getElementById('topbar-notif-dot').style.display = count > 0 ? 'block' : 'none';
+}
+
+function markAllRead() {
+  ALERTS_DATA.forEach(a => { if (a.type==='unread') a.type = ''; });
+  buildAlerts();
+  showToast('Todas marcadas como leídas','✅');
+}
+
+// ══════════════════════════════════════════════════════════
+//  REQUEST
+// ══════════════════════════════════════════════════════════
+function submitRequest() {
+  addAlert({icon:'📋',title:'Solicitud de sección enviada',sub:'Tu solicitud fue recibida y será evaluada.',time:'Ahora',type:'unread'});
+  showToast('Solicitud enviada exitosamente 📋','✅');
+  showPanel('alerts');
+}
+
+// ══════════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════════
+const PANEL_LABELS = {
+  wizard: 'Generar Horario',
+  schedule: 'Mi Horario',
+  professors: 'Docentes',
+  progress: 'Progreso Académico',
+  waitlist: 'Lista de Espera',
+  alerts: 'Notificaciones',
+  request: 'Solicitar Sección',
+};
+
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  const navEl = document.getElementById('nav-' + name);
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('breadcrumb-text').textContent = PANEL_LABELS[name] || name;
+
+  // Side effects
+  if (name === 'progress') {
+    setTimeout(() => {
+      const pb = (id, w) => { const el = document.getElementById(id); if (el) el.style.width = w; };
+      pb('pb1','70%'); pb('pb2','70%'); pb('pb3','77%'); pb('pb4','30%');
+      const hero = document.getElementById('prog-bar-hero');
+      if (hero) hero.style.width = '70%';
+    }, 200);
+    buildProgress();
+  }
+  if (name === 'waitlist') {
+    setTimeout(() => {
+      const bar = document.getElementById('demand-bar');
+      if (bar) bar.style.width = '62%';
+    }, 200);
+  }
+  if (name === 'schedule' && STATE.schedule) {
+    renderSchedule();
+  }
+}
+
+function confirmEnrollment() {
+  addAlert({icon:'🎓',title:'Matrícula confirmada',sub:'Tu horario ha sido registrado exitosamente para el semestre 2025-I.',time:'Ahora',type:'success'});
+  showToast('¡Matrícula confirmada exitosamente! 🎉','🎉');
+}
+
+// ══════════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg, icon='✅') {
+  clearTimeout(toastTimer);
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast').classList.add('show');
+  toastTimer = setTimeout(() => document.getElementById('toast').classList.remove('show'), 3200);
+}
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  buildCourseGrid();
+  buildProfGrid();
+  buildAlerts();
+  updateWizardUI();
+  // Demand bar animation on waitlist panel open
+  setTimeout(() => {
+    const bar = document.getElementById('req-demand-bar');
+    if (bar) bar.style.width = '62%';
+  }, 800);
+});
+</script>
+</body>
+</html>
